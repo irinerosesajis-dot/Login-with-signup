@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <link rel="stylesheet" href="signup.css">
+</head>
+<body>
+
+    <div class="signup-container">
+        <h2>Signup</h2>
+
+        <form id="signupForm">
+            <input type="text" id="username" placeholder="Enter Username" required>
+            <input type="password" id="password" placeholder="Enter Password" required>
+            <button type="submit">Register</button>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <script>
+        document.getElementById("signupForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            fetch("http://localhost:5001/api/signup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const message = document.getElementById("message");
+
+                if (data.message) {
+                    message.style.color = "green";
+                    message.innerText = data.message;
+
+                    setTimeout(function() { window.location.href = "login.html";}, 2000);
+
+                } else {
+                    message.style.color = "red";
+                    message.innerText = data.error;
+                }
+            })
+            .catch(error => {
+                document.getElementById("message").innerText = "Server error. Please try again.";
+            });
+        });
+    </script>
+
+</body>
+</html>

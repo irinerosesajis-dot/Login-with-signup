@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login page</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login">
+        <h1>Login Page</h1>
+        <form id="loginform">
+            <div class="form-group">
+                <label>Username:</label><br>
+                <input type="text" id="username" placeholder="Enter username" required><br><br>
+
+                <label>Password:</label><br>
+                <input type="password" id="password" placeholder="Enter password" required><br>
+            </div>
+            <input type="submit" value="Login"><br>
+        </form>
+
+        <div id="message" class="msg"></div>
+
+        <div class="msg">
+            Don't have an account?
+            <a href="signup.html">Signup</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("loginform").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const msgEl = document.getElementById("message");
+
+            try {
+                const response = await fetch("http://127.0.0.1:5001/api/login", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (response.ok) {
+                    msgEl.style.color = '#10b981';
+                    msgEl.textContent = 'Login Successful (Status: 200)';
+                } else {
+                    const result = await response.json();
+                    msgEl.style.color = '#ef4444';
+                    msgEl.textContent = result.error || 'Login Failed';
+                }
+
+            } catch (err) {
+                msgEl.style.color = '#ef4444';
+                msgEl.textContent = 'Error connecting to server';
+            }
+        });
+    </script>
+</body>
+</html>
